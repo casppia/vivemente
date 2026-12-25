@@ -1,5 +1,4 @@
 import { useState, useCallback, useEffect, useRef } from 'react';
-import { motion } from 'framer-motion';
 import { Mic, StopCircle, X, Loader2, Volume2 } from 'lucide-react';
 import RecordRTC from 'recordrtc';
 import { generateText, transcribeAudio } from '../utils/openai';
@@ -34,9 +33,12 @@ export function SpeakingPractice({ isOpen, onClose }: SpeakingPracticeProps) {
   const [isPlaying, setIsPlaying] = useState<number | null>(null);
   const recorderRef = useRef<RecordRTC | null>(null);
   const mediaStreamRef = useRef<MediaStream | null>(null);
+  const autoStopTimerRef = useRef<ReturnType<typeof setTimeout>>();
 
   // Reset all states and cleanup when modal closes
   const handleClose = useCallback(() => {
+    clearTimeout(autoStopTimerRef.current);
+
     // Stop recording if active
     if (isRecording && recorderRef.current) {
       recorderRef.current.stopRecording();
@@ -69,6 +71,7 @@ export function SpeakingPractice({ isOpen, onClose }: SpeakingPracticeProps) {
   // Cleanup on unmount
   useEffect(() => {
     return () => {
+      clearTimeout(autoStopTimerRef.current);
       if (mediaStreamRef.current) {
         mediaStreamRef.current.getTracks().forEach(track => track.stop());
       }
@@ -78,37 +81,8 @@ export function SpeakingPractice({ isOpen, onClose }: SpeakingPracticeProps) {
     };
   }, []);
 
-  const startRecording = useCallback(async () => {
-    try {
-      setError(null);
-      const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
-      mediaStreamRef.current = stream;
-
-      recorderRef.current = new RecordRTC(stream, {
-        type: 'audio',
-        mimeType: 'audio/webm',
-        recorderType: RecordRTC.StereoAudioRecorder,
-        numberOfAudioChannels: 1,
-        timeSlice: 1000,
-        desiredSampRate: 16000,
-      });
-
-      recorderRef.current.startRecording();
-      setIsRecording(true);
-
-      // Auto-stop after 60 seconds
-      setTimeout(() => {
-        if (isRecording) {
-          stopRecording();
-        }
-      }, 60000);
-    } catch (err) {
-      setError('Could not access microphone. Please check permissions.');
-      console.error('Microphone access error:', err);
-    }
-  }, [isRecording]);
-
   const stopRecording = useCallback(async () => {
+    clearTimeout(autoStopTimerRef.current);
     if (!recorderRef.current) return;
 
     setIsRecording(false);
@@ -189,6 +163,32 @@ export function SpeakingPractice({ isOpen, onClose }: SpeakingPracticeProps) {
     }
   }, []);
 
+  const startRecording = useCallback(async () => {
+    try {
+      setError(null);
+      const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+      mediaStreamRef.current = stream;
+
+      recorderRef.current = new RecordRTC(stream, {
+        type: 'audio',
+        mimeType: 'audio/webm',
+        recorderType: RecordRTC.StereoAudioRecorder,
+        numberOfAudioChannels: 1,
+        timeSlice: 1000,
+        desiredSampRate: 16000,
+      });
+
+      recorderRef.current.startRecording();
+      setIsRecording(true);
+
+      // Auto-stop after 60 seconds
+      autoStopTimerRef.current = setTimeout(stopRecording, 60000);
+    } catch (err) {
+      setError('Could not access microphone. Please check permissions.');
+      console.error('Microphone access error:', err);
+    }
+  }, [stopRecording]);
+
   const playAudio = useCallback((text: string, index: number) => {
     if (!window.speechSynthesis) {
       setError('Speech synthesis is not supported in your browser');
@@ -258,6 +258,7 @@ export function SpeakingPractice({ isOpen, onClose }: SpeakingPracticeProps) {
               <div className="text-center">
                 <button
                   onClick={startRecording}
+                  aria-label="Start recording"
                   className="p-6 bg-indigo-500 hover:bg-indigo-600 rounded-full text-white transition-colors"
                 >
                   <Mic className="w-8 h-8" />
@@ -270,6 +271,7 @@ export function SpeakingPractice({ isOpen, onClose }: SpeakingPracticeProps) {
               <div className="text-center">
                 <button
                   onClick={stopRecording}
+                  aria-label="Stop recording"
                   className="p-6 bg-red-500 hover:bg-red-600 rounded-full text-white transition-colors animate-pulse"
                 >
                   <StopCircle className="w-8 h-8" />

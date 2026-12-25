@@ -35,6 +35,7 @@ export function TextRecorder({ text, onFeedback }: TextRecorderProps) {
   const [recordedAudioUrl, setRecordedAudioUrl] = useState<string | null>(null);
   const recorderRef = useRef<RecordRTC | null>(null);
   const mediaStreamRef = useRef<MediaStream | null>(null);
+  const autoStopTimerRef = useRef<ReturnType<typeof setTimeout>>();
   const audioPlayerRef = useRef<HTMLAudioElement | null>(null);
 
   // Cleanup on unmount
@@ -52,48 +53,8 @@ export function TextRecorder({ text, onFeedback }: TextRecorderProps) {
     };
   }, [recordedAudioUrl]);
 
-  const startRecording = useCallback(async () => {
-    try {
-      setError(null);
-
-      // Clean up previous recording
-      if (recordedAudioUrl) {
-        URL.revokeObjectURL(recordedAudioUrl);
-        setRecordedAudioUrl(null);
-      }
-      if (audioPlayerRef.current) {
-        audioPlayerRef.current.pause();
-        setIsPlaying(false);
-      }
-
-      const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
-      mediaStreamRef.current = stream;
-
-      recorderRef.current = new RecordRTC(stream, {
-        type: 'audio',
-        mimeType: 'audio/webm',
-        recorderType: RecordRTC.StereoAudioRecorder,
-        numberOfAudioChannels: 1,
-        timeSlice: 1000,
-        desiredSampRate: 16000,
-      });
-
-      recorderRef.current.startRecording();
-      setIsRecording(true);
-
-      // Auto-stop after 30 seconds
-      setTimeout(() => {
-        if (isRecording) {
-          stopRecording();
-        }
-      }, 30000);
-    } catch (err) {
-      setError('Could not access microphone. Please check permissions.');
-      console.error('Microphone access error:', err);
-    }
-  }, [isRecording, recordedAudioUrl]);
-
   const stopRecording = useCallback(async () => {
+    clearTimeout(autoStopTimerRef.current);
     if (!recorderRef.current) return;
 
     setIsRecording(false);
@@ -189,6 +150,46 @@ export function TextRecorder({ text, onFeedback }: TextRecorderProps) {
       console.error('Recording error:', err);
     }
   }, [text, onFeedback]);
+
+  // Never leave the auto-stop timer running after unmount
+  useEffect(() => () => clearTimeout(autoStopTimerRef.current), []);
+
+  const startRecording = useCallback(async () => {
+    try {
+      setError(null);
+
+      // Clean up previous recording
+      if (recordedAudioUrl) {
+        URL.revokeObjectURL(recordedAudioUrl);
+        setRecordedAudioUrl(null);
+      }
+      if (audioPlayerRef.current) {
+        audioPlayerRef.current.pause();
+        setIsPlaying(false);
+      }
+
+      const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+      mediaStreamRef.current = stream;
+
+      recorderRef.current = new RecordRTC(stream, {
+        type: 'audio',
+        mimeType: 'audio/webm',
+        recorderType: RecordRTC.StereoAudioRecorder,
+        numberOfAudioChannels: 1,
+        timeSlice: 1000,
+        desiredSampRate: 16000,
+      });
+
+      recorderRef.current.startRecording();
+      setIsRecording(true);
+
+      // Auto-stop after 30 seconds
+      autoStopTimerRef.current = setTimeout(stopRecording, 30000);
+    } catch (err) {
+      setError('Could not access microphone. Please check permissions.');
+      console.error('Microphone access error:', err);
+    }
+  }, [stopRecording, recordedAudioUrl]);
 
   const togglePlayback = useCallback(() => {
     if (!recordedAudioUrl) return;
