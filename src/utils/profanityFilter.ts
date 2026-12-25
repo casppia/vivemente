@@ -36,7 +36,9 @@ function normalizeText(text: string): string {
     .toLowerCase()
     .replace(/[@4]/g, 'a')
     .replace(/[3]/g, 'e')
-    .replace(/[1!|]/g, 'i')
+    .replace(/1/g, 'i')
+    // "!" and "|" only stand in for "i" inside a word; at the end they are punctuation
+    .replace(/(?<=\p{L})[!|](?=\p{L})/gu, 'i')
     .replace(/[0]/g, 'o')
     .replace(/[$5]/g, 's')
     .replace(/[+]/g, 't')
@@ -47,9 +49,10 @@ function normalizeText(text: string): string {
 export function containsProfanity(text: string): boolean {
   const normalized = normalizeText(text);
   return BLOCKED_WORDS.some((word) => {
+    // \p{L} keeps accented letters inside the word, so "artículo" is not split at "í"
     const normalizedWord = normalizeText(word);
-    const pattern = new RegExp(`(?:^|\\s|[^a-z])${normalizedWord.replace(/\s+/g, '\\s*')}(?:$|\\s|[^a-z])`, 'i');
-    return pattern.test(` ${normalized} `);
+    const pattern = new RegExp(`(?<!\\p{L})${normalizedWord.replace(/\s+/g, '\\s*')}(?!\\p{L})`, 'iu');
+    return pattern.test(normalized);
   });
 }
 
