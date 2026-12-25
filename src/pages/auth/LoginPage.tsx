@@ -1,8 +1,8 @@
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
-import { Eye, EyeOff, Mail, Lock, Facebook } from 'lucide-react';
+import { Eye, EyeOff, Mail, Lock } from 'lucide-react';
 import { GoogleLogin } from '@react-oauth/google';
-import { LoginButton } from 'react-facebook';
+import { FacebookLoginButton } from '../../components/FacebookLoginButton';
 
 export function LoginPage() {
   const [email, setEmail] = useState('');
@@ -33,28 +33,16 @@ export function LoginPage() {
     }
   };
 
-  const handleGoogleSuccess = async (credentialResponse: any) => {
-    try {
-      console.log('Google login success:', credentialResponse);
-      // Handle Google login success
-      // Send token to backend for verification and user creation/login
-    } catch (err) {
-      setError('Failed to login with Google');
-    }
+  const handleGoogleSuccess = () => {
+    // TODO: send the credential to a backend for verification
   };
 
   const handleGoogleError = () => {
     setError('Failed to login with Google');
   };
 
-  const handleFacebookLogin = async (response: any) => {
-    try {
-      console.log('Facebook login success:', response);
-      // Handle Facebook login success
-      // Send token to backend for verification and user creation/login
-    } catch (err) {
-      setError('Failed to login with Facebook');
-    }
+  const handleFacebookLogin = () => {
+    // TODO: send the token to a backend for verification
   };
 
   return (
@@ -185,18 +173,10 @@ export function LoginPage() {
               />
             </div>
             
-            <LoginButton
-              appId="YOUR_FACEBOOK_APP_ID"
+            <FacebookLoginButton
               onSuccess={handleFacebookLogin}
-              onFail={(error) => {
-                console.log('Facebook login failed:', error);
-                setError('Failed to login with Facebook');
-              }}
-              className="w-full inline-flex justify-center py-2 px-4 border border-gray-300 dark:border-gray-600 rounded-lg shadow-sm bg-white dark:bg-gray-800 text-sm font-medium text-gray-500 dark:text-gray-400 hover:bg-gray-50 dark:hover:bg-gray-700"
-            >
-              <Facebook className="h-5 w-5 mr-2" />
-              Facebook
-            </LoginButton>
+              onError={() => setError('Failed to login with Facebook')}
+            />
           </div>
 
           <p className="text-center text-sm text-gray-600 dark:text-gray-400">

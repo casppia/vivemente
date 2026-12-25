@@ -1,4 +1,3 @@
-import { motion } from 'framer-motion';
 import { useLanguageStore, TargetLanguage } from '../store/useLanguageStore';
 import { Globe2 } from 'lucide-react';
 

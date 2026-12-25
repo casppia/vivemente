@@ -1,5 +1,4 @@
-import { useState, useCallback } from 'react';
-import { motion } from 'framer-motion';
+import { useState } from 'react';
 import { X, RefreshCw } from 'lucide-react';
 import { generateText } from '../utils/openai';
 import { containsProfanity, PROFANITY_ERROR_MESSAGE } from '../utils/profanityFilter';

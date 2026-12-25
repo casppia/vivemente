@@ -21,9 +21,10 @@ export function SpanishAudioButton({ text, className = '' }: SpanishAudioButtonP
       isProcessingRef.current = true;
       try {
         await speak(text);
-      } catch (error: any) {
+      } catch (error) {
+        const message = error instanceof Error ? error.message : String(error);
         // Only log non-interruption errors
-        if (!error.message.includes('interrupted') && !error.message.includes('canceled')) {
+        if (!message.includes('interrupted') && !message.includes('canceled')) {
           console.error('Failed to play audio:', error);
         }
       } finally {

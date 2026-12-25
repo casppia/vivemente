@@ -4,53 +4,6 @@ import { ChevronDown, ChevronUp } from 'lucide-react';
 import { LEVEL_TENSES } from '../types/practice';
 import { CEFRLevel } from '../types/level';
 
-interface ConjugationTableProps {
-  verbs: {
-    infinitive: string;
-    conjugations: {
-      yo: string;
-      tu: string;
-      el: string;
-      nosotros: string;
-      vosotros: string;
-      ellos: string;
-    };
-  }[];
-}
-
-function ConjugationTable({ verbs }: ConjugationTableProps) {
-  return (
-    <div className="overflow-x-auto mt-4">
-      <table className="w-full text-sm">
-        <thead>
-          <tr>
-            <th className="px-4 py-2 text-left text-gray-600 dark:text-gray-400">Person</th>
-            {verbs.map(verb => (
-              <th key={verb.infinitive} className="px-4 py-2 text-left text-gray-600 dark:text-gray-400">
-                {verb.infinitive}
-              </th>
-            ))}
-          </tr>
-        </thead>
-        <tbody>
-          {Object.keys(verbs[0].conjugations).map(person => (
-            <tr key={person} className="border-t border-gray-200 dark:border-gray-700">
-              <td className="px-4 py-2 font-medium text-gray-700 dark:text-gray-300">
-                {person}
-              </td>
-              {verbs.map(verb => (
-                <td key={`${verb.infinitive}-${person}`} className="px-4 py-2 text-gray-600 dark:text-gray-400">
-                  {verb.conjugations[person as keyof typeof verb.conjugations]}
-                </td>
-              ))}
-            </tr>
-          ))}
-        </tbody>
-      </table>
-    </div>
-  );
-}
-
 interface TenseTheoryProps {
   level: CEFRLevel;
 }

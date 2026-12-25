@@ -1,5 +1,4 @@
 import { useState } from 'react';
-import { motion } from 'framer-motion';
 import { RefreshCw, Trash2 } from 'lucide-react';
 import { useWordStore } from '../store/useWordStore';
 import { generateText } from '../utils/openai';

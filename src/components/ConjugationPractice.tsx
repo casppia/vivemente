@@ -1,7 +1,8 @@
 import { useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { RefreshCw, Clock, Volume2, Loader2 } from 'lucide-react';
+import { Clock, Volume2, Loader2 } from 'lucide-react';
 import { VerbTense, PracticeSentence } from '../types/practice';
+import { CEFRLevel } from '../types/level';
 import { generateText } from '../utils/openai';
 import { useWordStore } from '../store/useWordStore';
 import { usePracticeStore } from '../store/usePracticeStore';
@@ -10,7 +11,7 @@ import { TenseTooltip } from './TenseTooltip';
 import { generateSpeech, isElevenLabsAvailable, getDefaultSpanishVoices } from '../utils/elevenLabs';
 
 interface Props {
-  level: string;
+  level: CEFRLevel;
   tense: VerbTense;
 }
 
@@ -23,7 +24,7 @@ export function ConjugationPractice({ level, tense }: Props) {
   const [showSaveDialog, setShowSaveDialog] = useState<{ index: number; verb: string; subject: string } | null>(null);
   const [audioLoading, setAudioLoading] = useState<{ [key: number]: boolean }>({});
   const [audioUrls, setAudioUrls] = useState<{ [key: number]: string }>({});
-  const { addWord, savedWords } = useWordStore();
+  const { addWord } = useWordStore();
   const { incrementPracticeCount, getPracticeStats } = usePracticeStore();
   const stats = getPracticeStats(tense.name);
   const hasElevenLabs = isElevenLabsAvailable();
@@ -130,7 +131,7 @@ export function ConjugationPractice({ level, tense }: Props) {
     addWord({
       word: sentence.verb.correctForm,
       type: 'verb',
-      level: level as any,
+      level,
       conjugation: {
         infinitive: sentence.verb.infinitive,
         conjugatedForm: sentence.verb.correctForm,

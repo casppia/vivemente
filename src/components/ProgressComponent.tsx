@@ -1,152 +1,104 @@
-import React, { useState, useEffect } from 'react';
 import { Mic } from 'lucide-react';
+import { CEFRLevel } from '../types/level';
 
 interface ProgressComponentProps {
   onSpeakingPracticeClick: () => void;
 }
 
+interface UserProgress {
+  currentLevel: CEFRLevel;
+  nextLevel: CEFRLevel;
+  knownWords: number;
+  masteredGrammarStructures: string[];
+  listeningSpeed: number;
+  overallProgress: number;
+}
+
+interface Recommendation {
+  type: 'vocabulary' | 'grammar' | 'listening';
+  message: string;
+  action: string;
+}
+
+// Placeholder data until real progress tracking is wired in
+const userData: UserProgress = {
+  currentLevel: 'B1',
+  nextLevel: 'B2',
+  knownWords: 2100,
+  masteredGrammarStructures: ['present perfect', 'conditional simple', 'past continuous'],
+  listeningSpeed: 125,
+  overallProgress: 45,
+};
+
+const levelThresholds: Record<CEFRLevel, { min: number; max: number }> = {
+  A1: { min: 0, max: 15 },
+  A2: { min: 15, max: 30 },
+  B1: { min: 30, max: 55 },
+  B2: { min: 55, max: 75 },
+  C1: { min: 75, max: 90 },
+  C2: { min: 90, max: 100 },
+};
+
+// Vocabulary categories to focus on when moving up from each level
+const vocabCategoriesFrom: Partial<Record<CEFRLevel, string[]>> = {
+  A1: ['Daily Life', 'Family', 'Shopping'],
+  A2: ['Work', 'Travel', 'Health'],
+  B1: ['Business', 'Technology', 'Environment', 'Politics'],
+  B2: ['Abstract Concepts', 'Academic Topics', 'Cultural Nuances'],
+  C1: ['Specialized Fields', 'Literary Expressions', 'Idiomatic Language'],
+};
+
+const grammarStructures: Partial<Record<CEFRLevel, string[]>> = {
+  B1: ['present perfect', 'past continuous', 'conditional simple', 'will future'],
+  B2: ['past perfect', 'subjunctive', 'future perfect', 'passive voice', 'reported speech', 'complex conditionals'],
+};
+
+const vocabTargets: Record<CEFRLevel, number> = {
+  A1: 800, A2: 1500, B1: 2500, B2: 4000, C1: 6000, C2: 8000,
+};
+
+const listeningSpeedTargets: Record<CEFRLevel, number> = {
+  A1: 60, A2: 90, B1: 120, B2: 150, C1: 180, C2: 200,
+};
+
+function getRecommendations(user: UserProgress): Recommendation[] {
+  const recommendations: Recommendation[] = [];
+
+  const remainingWords = vocabTargets[user.nextLevel] - user.knownWords;
+  if (remainingWords > 0) {
+    const categories = vocabCategoriesFrom[user.currentLevel] ?? [];
+    recommendations.push({
+      type: 'vocabulary',
+      message: `Learn ${remainingWords} more words from these categories: ${categories.join(', ')}`,
+      action: 'Practice Vocabulary',
+    });
+  }
+
+  const remainingStructures = (grammarStructures[user.nextLevel] ?? []).filter(
+    structure => !user.masteredGrammarStructures.includes(structure)
+  );
+  if (remainingStructures.length > 0) {
+    recommendations.push({
+      type: 'grammar',
+      message: `Master ${remainingStructures.length} more grammar structures: ${remainingStructures.slice(0, 3).join(', ')}${remainingStructures.length > 3 ? '...' : ''}`,
+      action: 'Study Grammar',
+    });
+  }
+
+  const speedGap = listeningSpeedTargets[user.nextLevel] - user.listeningSpeed;
+  if (speedGap > 0) {
+    recommendations.push({
+      type: 'listening',
+      message: `Increase listening comprehension speed by ${Math.round(speedGap)} words per minute`,
+      action: 'Listening Practice',
+    });
+  }
+
+  return recommendations;
+}
+
 const ProgressComponent = ({ onSpeakingPracticeClick }: ProgressComponentProps) => {
-  const [userData, setUserData] = useState({
-    currentLevel: 'B1',
-    nextLevel: 'B2',
-    knownWords: 2100,
-    masteredGrammarStructures: ['present perfect', 'conditional simple', 'past continuous'],
-    listeningSpeed: 125,
-    overallProgress: 45
-  });
-  
-  const [progressData, setProgressData] = useState(null);
-  const [recommendations, setRecommendations] = useState([]);
-  
-  // Define level thresholds
-  const levelThresholds = {
-    'A1': { min: 0, max: 15 },
-    'A2': { min: 15, max: 30 },
-    'B1': { min: 30, max: 55 },
-    'B2': { min: 55, max: 75 },
-    'C1': { min: 75, max: 90 },
-    'C2': { min: 90, max: 100 }
-  };
-  
-  // Vocabulary categories for transitions
-  const levelVocabCategories = {
-    'A1_A2': ['Daily Life', 'Family', 'Shopping'],
-    'A2_B1': ['Work', 'Travel', 'Health'],
-    'B1_B2': ['Business', 'Technology', 'Environment', 'Politics'],
-    'B2_C1': ['Abstract Concepts', 'Academic Topics', 'Cultural Nuances'],
-    'C1_C2': ['Specialized Fields', 'Literary Expressions', 'Idiomatic Language']
-  };
-  
-  // Grammar structures per level
-  const grammarStructures = {
-    'B1': ['present perfect', 'past continuous', 'conditional simple', 'will future'],
-    'B2': ['past perfect', 'subjunctive', 'future perfect', 'passive voice', 'reported speech', 'complex conditionals']
-  };
-  
-  // Calculate vocabulary progress
-  const calculateVocabProgress = () => {
-    const vocabTargets = {
-      'A1': 800, 'A2': 1500, 'B1': 2500, 'B2': 4000, 'C1': 6000, 'C2': 8000
-    };
-    
-    const currentTarget = vocabTargets[userData.currentLevel];
-    const nextTarget = vocabTargets[userData.nextLevel];
-    const vocabDelta = nextTarget - currentTarget;
-    const remainingWords = nextTarget - userData.knownWords;
-    
-    return {
-      progressPercent: Math.max(0, Math.min(100, ((userData.knownWords - currentTarget) / vocabDelta) * 100)),
-      remainingWords: Math.max(0, remainingWords),
-      totalWordsForNextLevel: vocabDelta
-    };
-  };
-  
-  // Calculate grammar progress
-  const calculateGrammarProgress = () => {
-    const nextLevelStructures = grammarStructures[userData.nextLevel] || [];
-    const masteredNextLevelStructures = nextLevelStructures.filter(
-      structure => userData.masteredGrammarStructures.includes(structure)
-    );
-    
-    return {
-      progressPercent: (masteredNextLevelStructures.length / nextLevelStructures.length) * 100,
-      remainingStructures: nextLevelStructures.filter(
-        structure => !userData.masteredGrammarStructures.includes(structure)
-      ),
-      totalStructures: nextLevelStructures.length
-    };
-  };
-  
-  // Calculate listening progress
-  const calculateListeningProgress = () => {
-    const listeningSpeedTargets = {
-      'A1': 60, 'A2': 90, 'B1': 120, 'B2': 150, 'C1': 180, 'C2': 200
-    };
-    
-    const currentTarget = listeningSpeedTargets[userData.currentLevel];
-    const nextTarget = listeningSpeedTargets[userData.nextLevel];
-    const speedDelta = nextTarget - currentTarget;
-    
-    return {
-      progressPercent: Math.max(0, Math.min(100, ((userData.listeningSpeed - currentTarget) / speedDelta) * 100)),
-      currentSpeed: userData.listeningSpeed,
-      targetSpeed: nextTarget,
-      speedGap: Math.max(0, nextTarget - userData.listeningSpeed)
-    };
-  };
-  
-  // Generate recommendations
-  const generateRecommendations = (data) => {
-    const recs = [];
-    
-    // Vocabulary recommendations
-    if (data.vocab.remainingWords > 0) {
-      const transitionKey = `${userData.currentLevel}_${userData.nextLevel}`;
-      const vocabCategories = levelVocabCategories[transitionKey] || [];
-      
-      recs.push({
-        type: 'vocabulary',
-        message: `Learn ${data.vocab.remainingWords} more words from these categories: ${vocabCategories.join(', ')}`,
-        action: 'Practice Vocabulary'
-      });
-    }
-    
-    // Grammar recommendations
-    if (data.grammar.remainingStructures.length > 0) {
-      recs.push({
-        type: 'grammar',
-        message: `Master ${data.grammar.remainingStructures.length} more grammar structures: ${data.grammar.remainingStructures.slice(0, 3).join(', ')}${data.grammar.remainingStructures.length > 3 ? '...' : ''}`,
-        action: 'Study Grammar'
-      });
-    }
-    
-    // Listening recommendations
-    if (data.listening.speedGap > 0) {
-      recs.push({
-        type: 'listening',
-        message: `Increase listening comprehension speed by ${Math.round(data.listening.speedGap)} words per minute`,
-        action: 'Listening Practice'
-      });
-    }
-    
-    return recs;
-  };
-  
-  // Calculate all progress metrics
-  useEffect(() => {
-    const vocabProgress = calculateVocabProgress();
-    const grammarProgress = calculateGrammarProgress();
-    const listeningProgress = calculateListeningProgress();
-    
-    const allProgressData = {
-      vocab: vocabProgress,
-      grammar: grammarProgress,
-      listening: listeningProgress
-    };
-    
-    setProgressData(allProgressData);
-    setRecommendations(generateRecommendations(allProgressData));
-  }, [userData]);
+  const recommendations = getRecommendations(userData);
 
   // Define CEFR levels for the progress bar
   const cefrLevels = ['A1', 'A2', 'B1', 'B2', 'C1', 'C2'];

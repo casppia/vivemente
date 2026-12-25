@@ -16,8 +16,6 @@ interface SpeechSettings {
   elevenLabsVoiceId: string;
 }
 
-const MAX_CHUNK_LENGTH = 200;
-
 // Global audio manager to handle single audio playback
 const audioManager = {
   currentPlayer: null as AudioPlayerInstance | null,
@@ -186,7 +184,6 @@ export function SpanishAudioPlayer({ text, className = '' }: SpanishAudioPlayerP
     elevenLabsVoiceId: getDefaultSpanishVoices()[1]?.voice_id || '' // Adam - Male (Mexico)
   });
   const [showSettings, setShowSettings] = useState(false);
-  const [error, setError] = useState<string | null>(null);
   const [isVoicesLoaded, setIsVoicesLoaded] = useState(false);
   const playerRef = useRef<AudioPlayerInstance | null>(null);
 
@@ -480,12 +477,6 @@ export function SpanishAudioPlayer({ text, className = '' }: SpanishAudioPlayerP
           </motion.div>
         )}
       </AnimatePresence>
-
-      {error && (
-        <div className="absolute top-full left-0 mt-2 p-2 bg-red-50 dark:bg-red-900/20 text-red-600 dark:text-red-400 text-sm rounded-md">
-          {error}
-        </div>
-      )}
     </div>
   );
 }

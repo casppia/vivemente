@@ -1,5 +1,4 @@
 import { useState } from 'react';
-import { motion } from 'framer-motion';
 import { useWordStore } from '../store/useWordStore';
 import { CEFRLevel } from '../types/level';
 

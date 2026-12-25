@@ -1,9 +1,8 @@
 import { useState, useCallback } from 'react';
 import { useDropzone } from 'react-dropzone';
 import { motion, AnimatePresence } from 'framer-motion';
-import { Upload, X, Loader2, Download, AlertCircle, Info, Volume2 } from 'lucide-react';
+import { Upload, X, Loader2, Download, AlertCircle, Info } from 'lucide-react';
 import { saveAs } from 'file-saver';
-import { generateText } from '../utils/openai';
 import { SpanishAudioPlayer } from './SpanishAudioPlayer';
 import OpenAI from 'openai';
 
