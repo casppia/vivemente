@@ -1,22 +1,12 @@
 # dependencies
 node_modules/
 
-# expo
-.expo/
+# build output
 dist/
-web-build/
-expo-env.d.ts
 
-# native
-*.orig.*
-*.jks
-*.p8
-*.p12
+# private keys
 *.key
-*.mobileprovision
-
-# metro
-.metro-health-check*
+*.p12
 
 # debug
 npm-debug.*
