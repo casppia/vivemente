@@ -72,7 +72,7 @@ VITE_SPOTIFY_CLIENT_ID=...
 VITE_REDIRECT_URI=http://localhost:5173/callback
 ```
 
-`.env*.local` is already in `.gitignore`.
+`.env` and `.env*.local` are already in `.gitignore`.
 
 For Spotify, register an app in the [Spotify Developer Dashboard](https://developer.spotify.com/dashboard) and add the same redirect URI there.
 
@@ -102,5 +102,3 @@ src/
 ├── types/               # CEFR levels, tenses, topics, practice types
 └── data/                # Vocabulary by topic, B1 verb list
 ```
-
-The `app/`, root-level `hooks/`, `types/` and `utils/` folders and `app.json` / `app.config.js` are left over from the Expo template the project started from. The Vite web app does not use them.

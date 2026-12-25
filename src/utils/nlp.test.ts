@@ -51,4 +51,19 @@ describe('spanishAnalyzer.analyzeSentence', () => {
     expect(analysis.words.map(word => word.text)).toEqual(['Un', 'día', 'feliz']);
     expect(analysis.sentiment).toBe('positive');
   });
+
+  it('does not label function words as nouns or verbs', async () => {
+    vi.mocked(generateText).mockResolvedValue(JSON.stringify({ translation: '', culturalNotes: [], wordAnalysis: {} }));
+
+    const analysis = await spanishAnalyzer.analyzeSentence('Cada mañana los vecinos caminan entre las calles de Guadalajara mientras hablan');
+
+    const types = Object.fromEntries(analysis.words.map(word => [word.text, word.type]));
+    expect(types).toMatchObject({
+      Cada: 'determiner',
+      los: 'determiner',
+      entre: 'preposition',
+      de: 'preposition',
+      mientras: 'other',
+    });
+  });
 });
