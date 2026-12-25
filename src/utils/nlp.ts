@@ -56,7 +56,10 @@ const spanishPatterns = {
     pattern: /^(prep|a|ante|bajo|con|contra|de|desde|en|entre|hacia|hasta|para|por|según|sin|sobre|tras)$/i
   },
   determiner: {
-    pattern: /^(det|el|la|los|las|un|una|unos|unas|este|esta|estos|estas|ese|esa|esos|esas|aquel|aquella|aquellos|aquellas)$/i
+    pattern: /^(det|el|la|los|las|un|una|unos|unas|este|esta|estos|estas|ese|esa|esos|esas|aquel|aquella|aquellos|aquellas|mi|mis|tu|tus|su|sus|cada)$/i
+  },
+  conjunction: {
+    pattern: /^(y|e|o|u|ni|que|pero|sino|si|porque|aunque|mientras|como|cuando)$/i
   },
   pronoun: {
     pattern: /^(pron|yo|tú|él|ella|nosotros|vosotros|ellos|ellas|me|te|se|nos|os|mí|ti|sí|conmigo|contigo|consigo)$/i
@@ -303,8 +306,24 @@ class SpanishAnalyzer {
             features = { pos: type };
           }
         } else {
-          // Fallback to regex-based analysis
-          if (spanishPatterns.verb.pattern.test(normalized)) {
+          // Fallback to regex-based analysis. Function words go first: the noun and verb
+          // patterns are broad and would also match "de", "los" or "entre".
+          if (spanishPatterns.determiner.pattern.test(normalized)) {
+            type = 'determiner';
+            features = { pos: 'determiner' };
+          } else if (spanishPatterns.preposition.pattern.test(normalized)) {
+            type = 'preposition';
+            features = { pos: 'preposition' };
+          } else if (spanishPatterns.pronoun.pattern.test(normalized)) {
+            type = 'pronoun';
+            features = { pos: 'pronoun' };
+          } else if (spanishPatterns.conjunction.pattern.test(normalized)) {
+            type = 'other';
+            features = { pos: 'conjunction' };
+          } else if (spanishPatterns.adverb.pattern.test(normalized)) {
+            type = 'adverb';
+            features = { pos: 'adverb' };
+          } else if (spanishPatterns.verb.pattern.test(normalized)) {
             type = 'verb';
             features = this.getVerbFeatures(normalized);
           } else if (spanishPatterns.noun.pattern.test(normalized)) {
@@ -313,18 +332,6 @@ class SpanishAnalyzer {
           } else if (spanishPatterns.adjective.pattern.test(normalized)) {
             type = 'adjective';
             features = this.getAdjectiveFeatures(normalized);
-          } else if (spanishPatterns.adverb.pattern.test(normalized)) {
-            type = 'adverb';
-            features = { pos: 'adverb' };
-          } else if (spanishPatterns.preposition.pattern.test(normalized)) {
-            type = 'preposition';
-            features = { pos: 'preposition' };
-          } else if (spanishPatterns.determiner.pattern.test(normalized)) {
-            type = 'determiner';
-            features = { pos: 'determiner' };
-          } else if (spanishPatterns.pronoun.pattern.test(normalized)) {
-            type = 'pronoun';
-            features = { pos: 'pronoun' };
           }
 
           // Get lemma using fallback method
