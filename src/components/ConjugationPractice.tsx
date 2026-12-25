@@ -180,7 +180,7 @@ export function ConjugationPractice({ level, tense }: Props) {
             <div className="flex items-center gap-2 text-sm text-gray-600 dark:text-gray-400">
               <span className="font-medium">Practiced:</span>
               <span className="bg-indigo-100 dark:bg-indigo-900/20 text-indigo-600 dark:text-indigo-400 px-2 py-1 rounded-md">
-                {stats.practiceCount} times
+                {stats.practiceCount} {stats.practiceCount === 1 ? 'time' : 'times'}
               </span>
             </div>
             {stats.lastPracticed && (
