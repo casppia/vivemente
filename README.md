@@ -1,5 +1,7 @@
 # Vivemente
 
+[![CI](https://github.com/casppia/vivemente/actions/workflows/ci.yml/badge.svg)](https://github.com/casppia/vivemente/actions/workflows/ci.yml)
+
 An AI-assisted web app for learning Spanish, organised by CEFR level (A1–C2). It combines vocabulary by topic, verb conjugation drills, side-by-side grammar comparisons, text generation and correction, image description, speaking practice, and a podcast player, with OpenAI doing most of the explaining, generating and checking.
 
 Built with React, TypeScript and Vite.
@@ -33,7 +35,7 @@ Built with React, TypeScript and Vite.
 | Styling and UI | Tailwind CSS, Radix UI, Framer Motion, Lucide icons |
 | AI | OpenAI API (GPT-3.5 Turbo for most features, GPT-4 for conjugation, GPT-4o for images) |
 | Audio | Web Speech API, ElevenLabs text-to-speech, RecordRTC for recording |
-| NLP | wink-nlp as a local fallback for text analysis |
+| Quality | ESLint, Vitest, Testing Library, GitHub Actions |
 | Validation | Zod |
 | Integrations | Spotify Web API, Google and Facebook sign-in (UI only, see below) |
 
@@ -83,6 +85,8 @@ For Spotify, register an app in the [Spotify Developer Dashboard](https://develo
 | `npm run preview` | Serve the production build locally |
 | `npm run typecheck` | Run the TypeScript compiler |
 | `npm run lint` | Lint `src/` with ESLint |
+| `npm test` | Run the test suite once |
+| `npm run test:watch` | Run the tests in watch mode |
 
 ## Project structure
 

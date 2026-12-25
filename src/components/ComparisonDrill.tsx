@@ -405,7 +405,6 @@ export function ComparisonDrill() {
               {currentTopic.practiceSentences.map((sentence, index) => {
                 const answered = currentTopic.showResults;
                 const isCorrect = answered && currentTopic.userAnswers[index]?.toLowerCase() === sentence.correctAnswer.toLowerCase();
-                const isWrong = answered && !isCorrect;
 
                 return (
                   <motion.div

@@ -8,13 +8,12 @@ interface Conjugation {
 }
 
 interface VerbTooltipProps {
-  word: string;
   conjugation: Conjugation[];
   isVisible: boolean;
   position: { x: number; y: number };
 }
 
-export function VerbTooltip({ word, conjugation, isVisible, position }: VerbTooltipProps) {
+export function VerbTooltip({ conjugation, isVisible, position }: VerbTooltipProps) {
   return (
     <AnimatePresence>
       {isVisible && (

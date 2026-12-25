@@ -1,6 +1,5 @@
 import React, { useState } from 'react';
-import { Volume2, Mic, StopCircle, RefreshCw, VolumeX, Play, Pause, Loader2 } from 'lucide-react';
-import RecordRTC from 'recordrtc';
+import { RefreshCw, Play, Pause, Loader2 } from 'lucide-react';
 import { generateText } from '../utils/openai';
 import { generateSpeech, isElevenLabsAvailable, getDefaultSpanishVoices } from '../utils/elevenLabs';
 import { containsProfanity, PROFANITY_ERROR_MESSAGE } from '../utils/profanityFilter';

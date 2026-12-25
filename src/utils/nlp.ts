@@ -1,16 +1,5 @@
-import winkNLP from 'wink-nlp';
-import model from 'wink-eng-lite-web-model';
 import { generateText } from './openai';
 import { AnalyzedWord as AnalyzedWordType } from '../types/text';
-
-// Initialize winkNLP with error handling
-let nlp: any;
-try {
-  nlp = winkNLP(model);
-} catch (error) {
-  console.error('Error initializing winkNLP:', error);
-  nlp = null;
-}
 
 // Enhanced Spanish POS patterns with more detailed categories
 const spanishPatterns = {
@@ -250,16 +239,6 @@ class SpanishAnalyzer {
     if (type === 'verb') {
       if (normalized in commonWords.verbs) {
         return commonWords.verbs[normalized as keyof typeof commonWords.verbs];
-      }
-
-      // Handle regular verb patterns
-      for (const [ending, patterns] of Object.entries(spanishPatterns.verb.tenses)) {
-        for (const pattern of Object.values(patterns)) {
-          if (pattern.test(normalized)) {
-            const stem = normalized.replace(pattern, '');
-            return stem + 'ar'; // Default to -ar ending
-          }
-        }
       }
     }
 

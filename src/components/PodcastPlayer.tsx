@@ -13,6 +13,15 @@ export function PodcastPlayer({ episode }: Props) {
   const [audio] = useState(new Audio(episode.audio_preview_url || ''));
 
   useEffect(() => {
+    const handleTimeUpdate = () => {
+      setProgress((audio.currentTime / audio.duration) * 100);
+    };
+
+    const handleEnded = () => {
+      setIsPlaying(false);
+      setProgress(0);
+    };
+
     audio.addEventListener('timeupdate', handleTimeUpdate);
     audio.addEventListener('ended', handleEnded);
 
@@ -22,15 +31,6 @@ export function PodcastPlayer({ episode }: Props) {
       audio.pause();
     };
   }, [audio]);
-
-  const handleTimeUpdate = () => {
-    setProgress((audio.currentTime / audio.duration) * 100);
-  };
-
-  const handleEnded = () => {
-    setIsPlaying(false);
-    setProgress(0);
-  };
 
   const togglePlayPause = () => {
     if (isPlaying) {

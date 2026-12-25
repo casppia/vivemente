@@ -1,11 +1,11 @@
 import { useParams, useNavigate } from 'react-router-dom';
 import { motion } from 'framer-motion';
 import { ArrowLeft, RefreshCw } from 'lucide-react';
-import { useState, useEffect } from 'react';
+import { useState } from 'react';
 import { useTopicStore } from '../store/useTopicStore';
 import { useFrequencyStore } from '../store/useFrequencyStore';
 import { generateText } from '../utils/openai';
-import { Example, TopicSection } from '../types/topic';
+import { Example } from '../types/topic';
 import { WordAnalysis } from '../components/WordAnalysis';
 import { SavedWordsList } from '../components/SavedWordsList';
 import { FrequencySelector } from '../components/FrequencySelector';

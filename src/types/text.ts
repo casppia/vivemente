@@ -1,5 +1,3 @@
-import { CEFRLevel } from './level';
-
 export type Subject = 
   | 'Current News'
   | 'Science & Innovation'

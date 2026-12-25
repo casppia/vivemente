@@ -1,8 +1,6 @@
 import { useState } from 'react';
-import { motion } from 'framer-motion';
-import { useWordStore } from '../store/useWordStore';
 import { CEFRLevel } from '../types/level';
-import { spanishAnalyzer } from '../utils/nlp';
+import { AnalyzedWord, spanishAnalyzer } from '../utils/nlp';
 import { containsProfanity, PROFANITY_ERROR_MESSAGE } from '../utils/profanityFilter';
 import { TextStats } from './TextStats';
 import { AnalyzedText } from './AnalyzedText';
@@ -16,7 +14,7 @@ export function TextAnalysis({ level, showTranslation }: TextAnalysisProps) {
   const [inputText, setInputText] = useState('');
   const [analyzedText, setAnalyzedText] = useState<{
     text: string;
-    words: any[];
+    words: AnalyzedWord[];
     level: CEFRLevel;
     translation?: string;
     culturalNotes?: string[];
@@ -44,7 +42,7 @@ export function TextAnalysis({ level, showTranslation }: TextAnalysisProps) {
       setAnalyzedText({
         text: inputText,
         words: analysis.words || [],
-        level: 'B1', // Default level
+        level,
         translation: analysis.translation,
         culturalNotes: analysis.culturalNotes
       });

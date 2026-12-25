@@ -1,10 +1,9 @@
 import { useState } from 'react';
 import { motion } from 'framer-motion';
-import { SUBJECTS } from '../types/text';
-import { CEFR_LEVELS } from '../types/level';
+import { Subject, SUBJECTS } from '../types/text';
+import { CEFRLevel, CEFR_LEVELS } from '../types/level';
 import { useTextStore } from '../store/useTextStore';
 import { containsProfanity, PROFANITY_ERROR_MESSAGE } from '../utils/profanityFilter';
-import { SpanishAudioPlayer } from './SpanishAudioPlayer';
 import { TextStats } from './TextStats';
 import { AnalyzedText } from './AnalyzedText';
 
@@ -31,7 +30,6 @@ export function TextGenerator() {
     clearError,
   } = useTextStore();
 
-  const [showSubjectInfo, setShowSubjectInfo] = useState<string | null>(null);
   const [selectedTenses, setSelectedTenses] = useState<string[]>([]);
 
   const handleTenseToggle = (tenseValue: string) => {
@@ -139,11 +137,7 @@ Return a JSON object with this exact format:
               <div className="relative">
                 <select
                   value={selectedSubject || ''}
-                  onChange={(e) => {
-                    setSelectedSubject(e.target.value as any);
-                    setShowSubjectInfo(e.target.value);
-                  }}
-                  onBlur={() => setShowSubjectInfo(null)}
+                  onChange={(e) => setSelectedSubject(e.target.value as Subject)}
                   className="w-full px-4 py-3 bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700 rounded-xl text-gray-900 dark:text-white appearance-none focus:ring-2 focus:ring-indigo-500 focus:border-transparent transition-shadow [&>option]:bg-white [&>option]:dark:bg-gray-800 [&>option]:text-gray-900 [&>option]:dark:text-white"
                 >
                   <option value="" className="bg-white dark:bg-gray-800 text-gray-900 dark:text-white">Select a topic</option>
@@ -167,7 +161,7 @@ Return a JSON object with this exact format:
               </span>
               <select
                 value={selectedLevel}
-                onChange={(e) => setSelectedLevel(e.target.value as any)}
+                onChange={(e) => setSelectedLevel(e.target.value as CEFRLevel)}
                 className="w-full px-4 py-3 bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700 rounded-xl text-gray-900 dark:text-white focus:ring-2 focus:ring-indigo-500 focus:border-transparent transition-shadow [&>option]:bg-white [&>option]:dark:bg-gray-800 [&>option]:text-gray-900 [&>option]:dark:text-white"
               >
                 {CEFR_LEVELS.map((level) => (
