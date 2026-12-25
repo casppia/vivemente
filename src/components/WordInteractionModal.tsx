@@ -31,10 +31,10 @@ export function WordInteractionModal({
   const [examples, setExamples] = useState<Example[]>([]);
   const [isGenerating, setIsGenerating] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  const [isSaved, setIsSaved] = useState(savedWords.some(w => w.word === word));
+  const [isSaved, setIsSaved] = useState(savedWords.some(w => w.word.toLowerCase() === word.toLowerCase()));
   const [saveSuccess, setSaveSuccess] = useState(false);
   const [visibleTranslations, setVisibleTranslations] = useState<number[]>([]);
-  const [wordTranslation, setWordTranslation] = useState(translation || '');
+  const wordTranslation = translation || '';
 
   const handleSave = useCallback(async () => {
     if (!isSaved) {

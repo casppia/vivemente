@@ -20,6 +20,7 @@ export interface SavedWord {
   learnedAt?: number;
   source?: string;
   translation?: string;
+  lemma?: string;
 }
 
 interface WordState {
@@ -46,7 +47,6 @@ export const useWordStore = create<WordState>()(
           );
           
           if (wordExists) {
-            console.log(`Word "${word.word}" already exists in saved words`);
             return state;
           }
           

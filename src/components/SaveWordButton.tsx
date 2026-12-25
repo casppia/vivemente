@@ -14,7 +14,7 @@ interface SaveWordButtonProps {
 
 export function SaveWordButton({ word, type, level, translation, lemma }: SaveWordButtonProps) {
   const { savedWords, addWord } = useWordStore();
-  const [saved, setSaved] = useState(savedWords.some(w => w.word === word));
+  const [saved, setSaved] = useState(savedWords.some(w => w.word.toLowerCase() === word.toLowerCase()));
   const [showConfirm, setShowConfirm] = useState(false);
 
   const handleSave = () => {

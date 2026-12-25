@@ -1,8 +1,8 @@
-import { useState, useCallback, useEffect } from 'react';
-import { motion, AnimatePresence } from 'framer-motion';
-import { Book, BookOpen, CheckCircle, Clock, Filter, SortAsc, Settings2, ArrowLeft, RefreshCw } from 'lucide-react';
+import { useState, useEffect } from 'react';
+import { motion } from 'framer-motion';
+import { Book, BookOpen, CheckCircle, Clock, Settings2, ArrowLeft, RefreshCw } from 'lucide-react';
 import { CEFR_LEVELS } from '../types/level';
-import { useWordStore } from '../store/useWordStore';
+import { SavedWord, useWordStore } from '../store/useWordStore';
 import { SpanishAudioPlayer } from '../components/SpanishAudioPlayer';
 import { generateText } from '../utils/openai';
 
@@ -42,7 +42,6 @@ export default function StudyPage() {
   const [sortOption, setSortOption] = useState<SortOption>('date');
   const [filterOption, setFilterOption] = useState<FilterOption>('all');
   const [selectedLevel, setSelectedLevel] = useState<string | null>(null);
-  const [showTranslations, setShowTranslations] = useState<Record<string, boolean>>({});
   const [words, setWords] = useState<WordWithExamples[]>(
     savedWords.map(word => ({
       ...word,
@@ -193,13 +192,6 @@ export default function StudyPage() {
           : w
       ));
     }
-  };
-
-  const toggleTranslation = (word: string) => {
-    setShowTranslations(prev => ({
-      ...prev,
-      [word]: !prev[word]
-    }));
   };
 
   const formatDate = (timestamp: number) => {
@@ -531,6 +523,12 @@ export default function StudyPage() {
                   <ArrowLeft className="w-4 h-4" />
                   Move back to study list
                 </button>
+              )}
+
+              {word.error && (
+                <p role="alert" className="mt-4 text-sm text-red-600 dark:text-red-400">
+                  {word.error}
+                </p>
               )}
 
               {word.examples && word.examples.length > 0 && (
